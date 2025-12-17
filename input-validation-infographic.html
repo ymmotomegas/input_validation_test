@@ -1,0 +1,853 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ทำไมต้องทำ Input Validation?</title>
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;600;700&family=Sarabun:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #FF3366;
+            --secondary: #2EC4B6;
+            --danger: #E63946;
+            --success: #06FFA5;
+            --dark: #1A1A2E;
+            --darker: #0F0F1E;
+            --light: #F8F9FA;
+            --gradient-1: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --gradient-2: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            --gradient-danger: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+        }
+
+        body {
+            font-family: 'Sarabun', sans-serif;
+            background: var(--darker);
+            color: var(--light);
+            overflow-x: hidden;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+
+        /* Hero Section */
+        .hero {
+            text-align: center;
+            padding: 60px 20px 40px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(102, 126, 234, 0.1) 0%, transparent 70%);
+            animation: rotate 20s linear infinite;
+        }
+
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        h1 {
+            font-family: 'Kanit', sans-serif;
+            font-size: 4em;
+            font-weight: 700;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 20px;
+            position: relative;
+            animation: fadeInDown 0.8s ease-out;
+        }
+
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .subtitle {
+            font-size: 1.3em;
+            color: #B0B0C8;
+            margin-bottom: 40px;
+            position: relative;
+            animation: fadeIn 1s ease-out 0.3s both;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        /* Interactive Sections */
+        .section {
+            margin: 60px 0;
+            padding: 40px;
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            transition: all 0.3s ease;
+            animation: slideUp 0.8s ease-out;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .section:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 60px rgba(102, 126, 234, 0.3);
+        }
+
+        h2 {
+            font-family: 'Kanit', sans-serif;
+            font-size: 2.5em;
+            margin-bottom: 30px;
+            color: var(--secondary);
+        }
+
+        /* Benefits Grid */
+        .benefits-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            margin-top: 40px;
+        }
+
+        .benefit-card {
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%);
+            padding: 30px;
+            border-radius: 15px;
+            border: 2px solid transparent;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .benefit-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--gradient-1);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .benefit-card:hover {
+            border-color: var(--secondary);
+            transform: scale(1.05);
+        }
+
+        .benefit-card:hover::before {
+            opacity: 0.1;
+        }
+
+        .benefit-icon {
+            font-size: 3em;
+            margin-bottom: 15px;
+            display: block;
+            position: relative;
+            z-index: 1;
+        }
+
+        .benefit-title {
+            font-family: 'Kanit', sans-serif;
+            font-size: 1.5em;
+            margin-bottom: 10px;
+            color: var(--success);
+            position: relative;
+            z-index: 1;
+        }
+
+        .benefit-desc {
+            color: #B0B0C8;
+            font-size: 1.1em;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Attack Demo */
+        .attack-demo {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+            margin-top: 40px;
+        }
+
+        @media (max-width: 968px) {
+            .attack-demo {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .demo-box {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 30px;
+            border-radius: 15px;
+            border: 2px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .demo-box.vulnerable {
+            border-color: var(--danger);
+            background: linear-gradient(135deg, rgba(230, 57, 70, 0.1) 0%, rgba(255, 51, 102, 0.1) 100%);
+        }
+
+        .demo-box.protected {
+            border-color: var(--success);
+            background: linear-gradient(135deg, rgba(46, 196, 182, 0.1) 0%, rgba(6, 255, 165, 0.1) 100%);
+        }
+
+        .demo-title {
+            font-family: 'Kanit', sans-serif;
+            font-size: 1.8em;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .demo-title.vulnerable { color: var(--danger); }
+        .demo-title.protected { color: var(--success); }
+
+        .code-block {
+            background: rgba(0, 0, 0, 0.5);
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+            font-family: 'Courier New', monospace;
+            font-size: 0.95em;
+            overflow-x: auto;
+            border-left: 4px solid var(--secondary);
+        }
+
+        .attack-input {
+            width: 100%;
+            padding: 15px;
+            border-radius: 8px;
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--light);
+            font-size: 1.1em;
+            font-family: 'Sarabun', sans-serif;
+            margin: 15px 0;
+        }
+
+        .attack-input.vulnerable {
+            border-color: var(--danger);
+        }
+
+        .attack-input.protected {
+            border-color: var(--success);
+        }
+
+        .attack-button {
+            width: 100%;
+            padding: 15px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1em;
+            font-family: 'Kanit', sans-serif;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+        }
+
+        .attack-button.try-attack {
+            background: var(--gradient-danger);
+            color: white;
+        }
+
+        .attack-button.try-protected {
+            background: var(--gradient-1);
+            color: white;
+        }
+
+        .attack-button:hover {
+            transform: scale(1.05);
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+        }
+
+        .result-box {
+            margin-top: 20px;
+            padding: 20px;
+            border-radius: 10px;
+            display: none;
+            animation: slideDown 0.3s ease-out;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .result-box.show {
+            display: block;
+        }
+
+        .result-box.danger {
+            background: rgba(230, 57, 70, 0.2);
+            border: 2px solid var(--danger);
+        }
+
+        .result-box.success {
+            background: rgba(6, 255, 165, 0.2);
+            border: 2px solid var(--success);
+        }
+
+        /* Attack Types */
+        .attack-types {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 25px;
+            margin-top: 40px;
+        }
+
+        .attack-card {
+            background: linear-gradient(135deg, rgba(230, 57, 70, 0.1) 0%, rgba(255, 51, 102, 0.1) 100%);
+            padding: 25px;
+            border-radius: 15px;
+            border: 2px solid rgba(230, 57, 70, 0.3);
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .attack-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--danger);
+            box-shadow: 0 15px 40px rgba(230, 57, 70, 0.3);
+        }
+
+        .attack-card h3 {
+            font-family: 'Kanit', sans-serif;
+            color: var(--danger);
+            margin-bottom: 10px;
+            font-size: 1.5em;
+        }
+
+        .attack-card p {
+            color: #B0B0C8;
+            font-size: 1.05em;
+        }
+
+        /* Best Practices */
+        .practices-list {
+            display: grid;
+            gap: 20px;
+            margin-top: 30px;
+        }
+
+        .practice-item {
+            background: linear-gradient(135deg, rgba(46, 196, 182, 0.1) 0%, rgba(6, 255, 165, 0.1) 100%);
+            padding: 25px;
+            border-radius: 12px;
+            border-left: 5px solid var(--success);
+            transition: all 0.3s ease;
+        }
+
+        .practice-item:hover {
+            transform: translateX(10px);
+            box-shadow: 0 10px 30px rgba(6, 255, 165, 0.2);
+        }
+
+        .practice-item h3 {
+            font-family: 'Kanit', sans-serif;
+            color: var(--success);
+            margin-bottom: 10px;
+            font-size: 1.4em;
+        }
+
+        /* Shield Visualization */
+        .shield-viz {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 60px 20px;
+            position: relative;
+        }
+
+        .shield {
+            width: 300px;
+            height: 350px;
+            position: relative;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-20px); }
+        }
+
+        .shield svg {
+            width: 100%;
+            height: 100%;
+            filter: drop-shadow(0 20px 60px rgba(102, 126, 234, 0.6));
+        }
+
+        .shield-layer {
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 0.8; }
+            50% { opacity: 1; }
+        }
+
+        .stats {
+            display: flex;
+            justify-content: space-around;
+            margin-top: 60px;
+            flex-wrap: wrap;
+            gap: 30px;
+        }
+
+        .stat-item {
+            text-align: center;
+            padding: 30px;
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 15px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .stat-number {
+            font-family: 'Kanit', sans-serif;
+            font-size: 3.5em;
+            font-weight: 700;
+            background: var(--gradient-1);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .stat-label {
+            font-size: 1.1em;
+            color: #B0B0C8;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Hero Section -->
+        <div class="hero">
+            <h1>Input Validation</h1>
+            <p class="subtitle">เกราะป้องกันที่ทุกระบบต้องมี 🛡️</p>
+        </div>
+
+        <!-- Shield Visualization -->
+        <div class="shield-viz">
+            <div class="shield">
+                <svg viewBox="0 0 200 240" xmlns="http://www.w3.org/2000/svg">
+                    <!-- Shield Base -->
+                    <path class="shield-layer" d="M100 10 L180 40 L180 120 Q180 200 100 230 Q20 200 20 120 L20 40 Z" 
+                          fill="url(#grad1)" opacity="0.9"/>
+                    
+                    <!-- Inner Layers -->
+                    <path class="shield-layer" d="M100 30 L160 55 L160 120 Q160 180 100 205 Q40 180 40 120 L40 55 Z" 
+                          fill="url(#grad2)" opacity="0.7" style="animation-delay: 0.5s"/>
+                    
+                    <path class="shield-layer" d="M100 50 L140 70 L140 120 Q140 160 100 180 Q60 160 60 120 L60 70 Z" 
+                          fill="url(#grad3)" opacity="0.8" style="animation-delay: 1s"/>
+                    
+                    <!-- Check Mark -->
+                    <path d="M80 110 L95 125 L125 85" stroke="#06FFA5" stroke-width="8" fill="none" 
+                          stroke-linecap="round" stroke-linejoin="round" opacity="0.9">
+                        <animate attributeName="stroke-dasharray" from="0 100" to="100 0" dur="2s" repeatCount="indefinite"/>
+                    </path>
+                    
+                    <!-- Gradients -->
+                    <defs>
+                        <linearGradient id="grad1" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" style="stop-color:#667eea;stop-opacity:1" />
+                            <stop offset="100%" style="stop-color:#764ba2;stop-opacity:1" />
+                        </linearGradient>
+                        <linearGradient id="grad2" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" style="stop-color:#f093fb;stop-opacity:1" />
+                            <stop offset="100%" style="stop-color:#f5576c;stop-opacity:1" />
+                        </linearGradient>
+                        <linearGradient id="grad3" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" style="stop-color:#2EC4B6;stop-opacity:1" />
+                            <stop offset="100%" style="stop-color:#06FFA5;stop-opacity:1" />
+                        </linearGradient>
+                    </defs>
+                </svg>
+            </div>
+        </div>
+
+        <!-- Benefits Section -->
+        <div class="section">
+            <h2>🎯 ประโยชน์ของ Input Validation</h2>
+            <div class="benefits-grid">
+                <div class="benefit-card">
+                    <span class="benefit-icon">🔒</span>
+                    <div class="benefit-title">ป้องกันการโจมตี</div>
+                    <div class="benefit-desc">ป้องกัน SQL Injection, XSS, และ injection attacks ต่างๆ ที่พยายามแทรกโค้ดร้ายเข้ามา</div>
+                </div>
+                <div class="benefit-card">
+                    <span class="benefit-icon">✅</span>
+                    <div class="benefit-title">รับประกันคุณภาพข้อมูล</div>
+                    <div class="benefit-desc">มั่นใจได้ว่าข้อมูลที่เข้ามามีรูปแบบถูกต้อง ครบถ้วน และสอดคล้องกับที่ต้องการ</div>
+                </div>
+                <div class="benefit-card">
+                    <span class="benefit-icon">⚡</span>
+                    <div class="benefit-title">ลดข้อผิดพลาด</div>
+                    <div class="benefit-desc">ป้องกันข้อมูลผิดพลาดเข้าสู่ระบบ ลดโอกาสเกิด bug และ crash</div>
+                </div>
+                <div class="benefit-card">
+                    <span class="benefit-icon">💪</span>
+                    <div class="benefit-title">เพิ่มความน่าเชื่อถือ</div>
+                    <div class="benefit-desc">ระบบที่ validate input อย่างเข้มงวด มักจะมีเสถียรภาพและความปลอดภัยสูง</div>
+                </div>
+                <div class="benefit-card">
+                    <span class="benefit-icon">👥</span>
+                    <div class="benefit-title">UX ที่ดีขึ้น</div>
+                    <div class="benefit-desc">แจ้งผู้ใช้ทันทีเมื่อกรอกข้อมูลผิดพลาด ไม่ต้องรอจนถึง server</div>
+                </div>
+                <div class="benefit-card">
+                    <span class="benefit-icon">📊</span>
+                    <div class="benefit-title">รักษามาตรฐานข้อมูล</div>
+                    <div class="benefit-desc">ข้อมูลในฐานข้อมูลมีคุณภาพสม่ำเสมอ ง่ายต่อการวิเคราะห์และประมวลผล</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Attack Demonstration -->
+        <div class="section">
+            <h2>⚔️ ดูความแตกต่างด้วยตัวเอง</h2>
+            <div class="attack-demo">
+                <!-- Vulnerable -->
+                <div class="demo-box vulnerable">
+                    <div class="demo-title vulnerable">
+                        <span>❌</span> ไม่มี Validation
+                    </div>
+                    <p style="color: #B0B0C8; margin-bottom: 20px;">ลองใส่ script tag หรือ SQL command ดูสิ</p>
+                    
+                    <div class="code-block">
+// ไม่มีการตรวจสอบใดๆ<br/>
+userInput = request.input;<br/>
+database.execute(userInput);
+                    </div>
+                    
+                    <input type="text" 
+                           class="attack-input vulnerable" 
+                           id="vulnerableInput"
+                           placeholder='ลองพิมพ์: <script>alert("XSS")</script>'>
+                    
+                    <button class="attack-button try-attack" onclick="tryVulnerable()">
+                        ลองโจมตี (อันตราย!)
+                    </button>
+                    
+                    <div class="result-box danger" id="vulnerableResult"></div>
+                </div>
+
+                <!-- Protected -->
+                <div class="demo-box protected">
+                    <div class="demo-title protected">
+                        <span>✅</span> มี Validation
+                    </div>
+                    <p style="color: #B0B0C8; margin-bottom: 20px;">ระบบจะกรองและป้องกันโค้ดร้ายทั้งหมด</p>
+                    
+                    <div class="code-block">
+// ตรวจสอบและทำความสะอาด<br/>
+if (isValid(input)) {<br/>
+&nbsp;&nbsp;cleanInput = sanitize(input);<br/>
+&nbsp;&nbsp;database.execute(cleanInput);<br/>
+}
+                    </div>
+                    
+                    <input type="text" 
+                           class="attack-input protected" 
+                           id="protectedInput"
+                           placeholder='ลองพิมพ์อะไรก็ได้ - ปลอดภัย!'>
+                    
+                    <button class="attack-button try-protected" onclick="tryProtected()">
+                        ลองใช้งาน (ปลอดภัย!)
+                    </button>
+                    
+                    <div class="result-box success" id="protectedResult"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Attack Types -->
+        <div class="section">
+            <h2>🎭 ประเภทการโจมตีที่ป้องกันได้</h2>
+            <div class="attack-types">
+                <div class="attack-card">
+                    <h3>SQL Injection</h3>
+                    <p>แทรก SQL commands เพื่อขโมยหรือลบข้อมูลในฐานข้อมูล</p>
+                    <div class="code-block" style="margin-top: 15px; font-size: 0.85em;">
+' OR '1'='1' --<br/>
+DROP TABLE users;
+                    </div>
+                </div>
+
+                <div class="attack-card">
+                    <h3>XSS (Cross-Site Scripting)</h3>
+                    <p>แทรก JavaScript เพื่อขโมย cookies หรือทำอะไรบางอย่างในนามของผู้ใช้</p>
+                    <div class="code-block" style="margin-top: 15px; font-size: 0.85em;">
+&lt;script&gt;steal();&lt;/script&gt;
+                    </div>
+                </div>
+
+                <div class="attack-card">
+                    <h3>Command Injection</h3>
+                    <p>แทรกคำสั่ง shell เพื่อควบคุม server</p>
+                    <div class="code-block" style="margin-top: 15px; font-size: 0.85em;">
+; rm -rf /<br/>
+&& cat /etc/passwd
+                    </div>
+                </div>
+
+                <div class="attack-card">
+                    <h3>Path Traversal</h3>
+                    <p>เข้าถึงไฟล์นอกโฟลเดอร์ที่กำหนด</p>
+                    <div class="code-block" style="margin-top: 15px; font-size: 0.85em;">
+../../etc/passwd<br/>
+..\..\..\windows\system32
+                    </div>
+                </div>
+
+                <div class="attack-card">
+                    <h3>LDAP Injection</h3>
+                    <p>แก้ไข LDAP queries เพื่อ bypass authentication</p>
+                    <div class="code-block" style="margin-top: 15px; font-size: 0.85em;">
+*)(uid=*))(|(uid=*
+                    </div>
+                </div>
+
+                <div class="attack-card">
+                    <h3>XML Injection</h3>
+                    <p>แทรก XML nodes เพื่อเปลี่ยนโครงสร้างข้อมูล</p>
+                    <div class="code-block" style="margin-top: 15px; font-size: 0.85em;">
+&lt;/user&gt;&lt;admin&gt;true
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Best Practices -->
+        <div class="section">
+            <h2>💡 Best Practices</h2>
+            <div class="practices-list">
+                <div class="practice-item">
+                    <h3>1. Validate บน Client และ Server</h3>
+                    <p>Client-side เพื่อ UX ที่ดี, Server-side เพื่อความปลอดภัย (บังคับ!)</p>
+                </div>
+
+                <div class="practice-item">
+                    <h3>2. Whitelist มากกว่า Blacklist</h3>
+                    <p>กำหนดว่าอะไรที่อนุญาต มากกว่าว่าอะไรที่ห้าม เพราะ attacker มีวิธีใหม่ๆ เสมอ</p>
+                </div>
+
+                <div class="practice-item">
+                    <h3>3. Sanitize Input</h3>
+                    <p>ทำความสะอาดข้อมูลก่อนใช้งาน encode special characters, escape strings</p>
+                </div>
+
+                <div class="practice-item">
+                    <h3>4. ใช้ Parameterized Queries</h3>
+                    <p>สำหรับ database queries ใช้ prepared statements เสมอ</p>
+                </div>
+
+                <div class="practice-item">
+                    <h3>5. กำหนด Input Constraints</h3>
+                    <p>ความยาว, ประเภท, format, range - ยิ่งเข้มงวดยิ่งดี</p>
+                </div>
+
+                <div class="practice-item">
+                    <h3>6. Log Suspicious Inputs</h3>
+                    <p>เก็บ log เมื่อเจอ input แปลกๆ เพื่อวิเคราะห์และป้องกันล่วงหน้า</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Statistics -->
+        <div class="stats">
+            <div class="stat-item">
+                <div class="stat-number">43%</div>
+                <div class="stat-label">ของการโจมตีเว็บมาจาก Injection</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-number">97%</div>
+                <div class="stat-label">ของ data breaches ป้องกันได้<br/>ด้วย Input Validation</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-number">#1</div>
+                <div class="stat-label">อันดับ 1 ใน OWASP Top 10<br/>Security Risks</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function escapeHtml(text) {
+            const map = {
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                '"': '&quot;',
+                "'": '&#039;'
+            };
+            return text.replace(/[&<>"']/g, m => map[m]);
+        }
+
+        function tryVulnerable() {
+            const input = document.getElementById('vulnerableInput').value;
+            const resultBox = document.getElementById('vulnerableResult');
+            
+            if (input.includes('<script>') || input.includes('DROP') || input.includes('DELETE')) {
+                resultBox.innerHTML = `
+                    <strong style="color: var(--danger); font-size: 1.2em;">🚨 โจมตีสำเร็จ!</strong><br/><br/>
+                    <div style="background: rgba(0,0,0,0.3); padding: 15px; border-radius: 8px; margin-top: 10px;">
+                        Input ที่คุณใส่:<br/>
+                        <code style="color: var(--danger);">${escapeHtml(input)}</code>
+                    </div>
+                    <p style="margin-top: 15px;">
+                        ถ้าระบบจริงไม่มี validation คุณสามารถ:<br/>
+                        ❌ ขโมยข้อมูล<br/>
+                        ❌ ลบฐานข้อมูล<br/>
+                        ❌ แก้ไขหน้าเว็บ<br/>
+                        ❌ ดักจับ session
+                    </p>
+                `;
+            } else {
+                resultBox.innerHTML = `
+                    <strong style="color: #FFA500;">⚠️ ข้อมูลถูกรับเข้าระบบโดยไม่มีการตรวจสอบ</strong><br/><br/>
+                    <div style="background: rgba(0,0,0,0.3); padding: 15px; border-radius: 8px; margin-top: 10px;">
+                        <code>${escapeHtml(input)}</code>
+                    </div>
+                    <p style="margin-top: 15px;">
+                        ลองใส่โค้ดร้ายดูสิ เช่น:<br/>
+                        • &lt;script&gt;alert('XSS')&lt;/script&gt;<br/>
+                        • DROP TABLE users;<br/>
+                        • ' OR '1'='1' --
+                    </p>
+                `;
+            }
+            
+            resultBox.classList.add('show');
+        }
+
+        function tryProtected() {
+            const input = document.getElementById('protectedInput').value;
+            const resultBox = document.getElementById('protectedResult');
+            
+            // Validate and sanitize
+            const sanitized = escapeHtml(input.trim());
+            
+            let validation = [];
+            if (input.length === 0) {
+                validation.push('❌ Input ว่างเปล่า');
+            } else if (input.length > 100) {
+                validation.push('❌ ยาวเกินไป (เกิน 100 ตัวอักษร)');
+            } else {
+                validation.push('✅ ความยาวเหมาะสม');
+            }
+            
+            if (/<script|DROP|DELETE|UPDATE.*SET|INSERT.*INTO/i.test(input)) {
+                validation.push('❌ ตรวจพบโค้ดที่อันตราย - ถูกบล็อก!');
+            } else {
+                validation.push('✅ ไม่มีโค้ดอันตราย');
+            }
+            
+            const hasSpecialChars = /[<>"'&]/.test(input);
+            if (hasSpecialChars) {
+                validation.push('✅ Special characters ถูก escape แล้ว');
+            }
+            
+            const isBlocked = /<script|DROP|DELETE|UPDATE.*SET|INSERT.*INTO/i.test(input);
+            
+            if (isBlocked) {
+                resultBox.innerHTML = `
+                    <strong style="color: var(--success); font-size: 1.2em;">🛡️ ระบบป้องกันทำงาน!</strong><br/><br/>
+                    <div style="background: rgba(0,0,0,0.3); padding: 15px; border-radius: 8px; margin-top: 10px;">
+                        ${validation.map(v => `${v}<br/>`).join('')}
+                    </div>
+                    <p style="margin-top: 15px; color: var(--success);">
+                        🎉 โค้ดอันตรายถูกบล็อกไว้แล้ว!<br/>
+                        ระบบปฏิเสธการทำงานและบันทึก log ไว้ตรวจสอบ
+                    </p>
+                `;
+            } else {
+                resultBox.innerHTML = `
+                    <strong style="color: var(--success); font-size: 1.2em;">✅ Validation ผ่าน!</strong><br/><br/>
+                    <div style="background: rgba(0,0,0,0.3); padding: 15px; border-radius: 8px; margin-top: 10px;">
+                        ${validation.map(v => `${v}<br/>`).join('')}
+                    </div>
+                    <div style="background: rgba(0,0,0,0.3); padding: 15px; border-radius: 8px; margin-top: 15px;">
+                        <strong>ข้อมูลที่ถูกทำความสะอาดแล้ว:</strong><br/>
+                        <code style="color: var(--success);">${sanitized}</code>
+                    </div>
+                    <p style="margin-top: 15px; color: var(--success);">
+                        🎉 ข้อมูลปลอดภัยและพร้อมใช้งาน!
+                    </p>
+                `;
+            }
+            
+            resultBox.classList.add('show');
+        }
+
+        // Add scroll animations
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: '0px 0px -50px 0px'
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.style.opacity = '1';
+                    entry.target.style.transform = 'translateY(0)';
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('.section').forEach(section => {
+            section.style.opacity = '0';
+            section.style.transform = 'translateY(30px)';
+            section.style.transition = 'all 0.8s ease-out';
+            observer.observe(section);
+        });
+    </script>
+</body>
+</html>
